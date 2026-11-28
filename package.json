@@ -4,7 +4,7 @@
   "description": "Musse buster",
   "type": "module",
   "engines": {
-    "node": "24",
+    "node": "26",
     "npm": "11"
   },
   "engineStrict": true,

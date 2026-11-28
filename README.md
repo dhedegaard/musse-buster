@@ -4,7 +4,7 @@ A browser-based bubble-buster game — click groups of 3+ same-colored bubbles t
 
 ## Requirements
 
-- Node 24
+- Node 26
 - npm 11
 
 ## Commands
