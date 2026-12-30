@@ -20,14 +20,17 @@ Bundle audit: `npx next analyze --output --snapshot <name>` then `npx next analy
 
 ### State (`src/stores/game-store.ts`)
 
-Single Zustand store (`useGameStore`) with `persist` middleware (localStorage key: `musse-buster-v0`), plus `devtools` in dev only via `withDevtools`, which is typed as identity so devtools-only API (`api.devtools`, `setState` action names) can't compile. zustand would otherwise enable devtools in production, since Next doesn't set `import.meta.env.MODE`. A custom `merge` (`mergePersistedState` in `src/stores/persisted-state.ts`) validates the save part by part and keeps what's valid: a missing field gets its initial value, the game in progress is kept or dropped as one unit, bad old games are dropped one by one, and unknown top-level keys and unknown fields on old games are kept for rolled-back builds (bubbles and `currentGame` lose theirs, since gameplay re-parses them). When it drops anything, the raw save is copied to `musse-buster-v0-backup` first. Adding a required field to `Game` or `Bubble` invalidates existing saves: fill it in for older saves in `mergePersistedState` (like `withLegacyBubbleType`); the era fixtures in `persisted-state.test.ts` fail until you do. Don't add a persist `version`: a rolled-back build seeing a newer version discards the whole save. Store actions orchestrate state mutations and delegate computation to `src/game-logic.ts` (pure, deterministic, no side effects). State machine: `'main-menu' | 'running' | 'paused' | 'game-over'`.
+- **Store and devtools**: Single Zustand store (`useGameStore`) with `persist` middleware (localStorage key: `musse-buster-v0`), plus `devtools` in dev only via `withDevtools`, which is typed as identity so devtools-only API (`api.devtools`, `setState` action names) can't compile. zustand would otherwise enable devtools in production, since Next doesn't set `import.meta.env.MODE`.
+- **Loading a save**: A custom `merge` (`mergePersistedState` in `src/stores/persisted-state.ts`) validates the save part by part and keeps what's valid: a missing field gets its initial value, the game in progress is kept or dropped as one unit, bad old games are dropped one by one, and unknown top-level keys and unknown fields on old games are kept for rolled-back builds (bubbles and `currentGame` lose theirs, since gameplay re-parses them). When it drops anything, the raw save is copied to `musse-buster-v0-backup` first.
+- **Changing the save format**: Adding a required field to `Game` or `Bubble` invalidates existing saves: fill it in for older saves in `mergePersistedState` (like `withLegacyBubbleType`); the era fixtures in `persisted-state.test.ts` fail until you do. Don't add a persist `version`: a rolled-back build seeing a newer version discards the whole save.
+- **Actions and state machine**: Store actions orchestrate state mutations and delegate computation to `src/game-logic.ts` (pure, deterministic, no side effects). State machine: `'main-menu' | 'running' | 'paused' | 'game-over'`.
 
 `oldGames` holds the best 1000 scored games, not the latest (`keepBestGames`, applied in `reset()` and on load). 0-score games are never saved or counted, and `totalGames` is a separate, uncapped count of scored games. A finished game's score lives only in `currentGame` until the next `reset()` records it. zustand also calls `merge` with `undefined` on a first visit.
 
 Key actions:
 
 - `applyGravity()` — must be called manually after any removal (not automatic)
-- `togglePause()` — preserves elapsed tick delta so resuming continues mid-interval
+- `togglePause()` — preserves elapsed tick delta so resuming continues mid-interval. Known and left as is: it uses the next interval's `tickRate`, so the time left shifts by ~3 ms per point scored in the previous interval
 
 ### Models (`src/models/`)
 
@@ -41,7 +44,7 @@ Zod schemas (imported from `zod/mini`) define both schema and TypeScript interfa
 - `bottom-bar.tsx` — tick-progress bar driven by `useGameStore.subscribe()` + Web Animations API directly, bypassing React's render cycle entirely; no re-renders on tick updates
 - `bubble-circle.tsx` — uses a `deferredY` / `useEffect` one-frame delay so the SVG `<circle>` transitions from the old position to the new one (enabling CSS `transition` for `'fall'` animation); `calcTransitionDuration` scales by number of rows fallen; uses `cva` (class-variance-authority) for color/type variants
   - Pausing sets `data-paused` on the board wrapper (`group/board`); bubbles turn one gray and hide bombs via `group-data-paused/board:` classes. `.Circle` transitions only `cy`/`translate`: transitioning anything else lets colours fade visibly after a pause. The 💣 moves with CSS `translate`, since `<text>`'s `y` can't be transitioned. The board is mouse-only; hit rects are deliberately not focusable. They only need `onMouseDown`, which fires for every button: an `onContextMenu` there pops a second group on right-click.
-- All component selectors combine multiple fields into a single `useGameStore(useShallow((state) => ({ ... })))` call — never multiple separate `useGameStore` calls per component
+- One `useGameStore` call per component: select a single field directly, or combine several with `useShallow((state) => ({ ... }))`
 
 ### Patterns
 
