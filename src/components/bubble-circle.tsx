@@ -102,7 +102,6 @@ export const BubbleCircle = memo(function Bubble({ bubble }: Props) {
         height={1}
         className="cursor-pointer opacity-0"
         onMouseDown={handleMouseDown}
-        onContextMenu={handleMouseDown}
       />
 
       <circle
