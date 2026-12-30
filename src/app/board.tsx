@@ -20,10 +20,12 @@ const preventContextMenu: MouseEventHandler<SVGElement> = (event) => {
 const CLAIMED_KEYS = new Set([' ', 'p', 'n'])
 
 const handleKeyDown = (event: KeyboardEvent) => {
-  if (event.metaKey || event.ctrlKey) {
+  if (event.metaKey || event.ctrlKey || event.altKey) {
     return
   }
-  if (CLAIMED_KEYS.has(event.key)) {
+  // Caps Lock and Shift report 'P' for 'p'.
+  const key = event.key.toLowerCase()
+  if (CLAIMED_KEYS.has(key)) {
     event.preventDefault()
   }
   if (event.repeat) {
@@ -33,20 +35,20 @@ const handleKeyDown = (event: KeyboardEvent) => {
   switch (state.gameState) {
     case 'running':
     case 'paused': {
-      if (event.key === 'p' || event.key === ' ') {
+      if (key === 'p' || key === ' ') {
         state.togglePause()
       }
-      if (event.key === 'n') {
+      if (key === 'n') {
         state.reset()
       }
-      if (event.key === 'ArrowUp') {
+      if (key === 'arrowup' && state.gameState === 'running') {
         state.addBubbleLine()
       }
       break
     }
     case 'game-over':
     case 'main-menu': {
-      if (event.key === 'n' || event.key === ' ') {
+      if (key === 'n' || key === ' ') {
         state.reset()
       }
       break
