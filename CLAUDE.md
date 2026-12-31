@@ -30,7 +30,7 @@ Bundle audit: `npx next analyze --output --snapshot <name>` then `npx next analy
 Key actions:
 
 - `applyGravity()` — must be called manually after any removal (not automatic)
-- `togglePause()` — preserves elapsed tick delta so resuming continues mid-interval. Known and left as is: it uses the next interval's `tickRate`, so the time left shifts by ~3 ms per point scored in the previous interval
+- `togglePause()` — preserves elapsed tick delta so resuming continues mid-interval. Known and left as is: it uses the next interval's `tickRate`, so the time left shifts by ~1 ms per point scored in the previous interval
 
 ### Models (`src/models/`)
 

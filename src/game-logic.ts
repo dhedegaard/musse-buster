@@ -26,7 +26,8 @@ export function isGameOver(bubbles: readonly Bubble[]): boolean {
 }
 
 export function calcTickRate(score: number): number {
-  return Math.max(1500, INITIAL_TICK_RATE - Math.floor(score * 3))
+  // 1 ms faster per point
+  return Math.max(1500, INITIAL_TICK_RATE - score)
 }
 
 export function findFloodFillGroup(bubbles: readonly Bubble[], key: string): Set<string> {
